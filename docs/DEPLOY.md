@@ -22,7 +22,7 @@
 |----|----|
 | 宿主 | NAS1 (Intel N100, Synology, 内存可用~3G) |
 | 部署目录 | `/volume1/docker/iptv-radar/` |
-| 发布 | 复用现有 Nginx: `/volume1/docker/nginx/m3u/` → `https://<PUBLISH_HOST>:<PUBLISH_PORT>/{iptv,iptv_direct,iptv_compat}.m3u`(三套) |
+| 发布 | 复用现有 Nginx: `<NGINX_M3U_HOST_DIR>`(nginx 容器实际挂载的 m3u 目录) → `https://<PUBLISH_HOST>:<PUBLISH_PORT>/{iptv,iptv_direct,iptv_compat}.m3u`(三套) |
 | 网络 | 同 LAN,经软路由可达组播网关(rtp2httpd/msd_lite)和电信CDN(RTSP单播/回看) |
 | 触发 | 群晖 控制面板→任务计划→计划的任务(定时) |
 
@@ -33,8 +33,9 @@ curl -s --max-time 8 -o /dev/null -w "%{http_code} %{size_download}bytes\n" \
   "http://<ROUTER_IP>:4088/rtp/233.50.201.118:5140"
 # 2. 能否访问电信CDN RTSP(路由应经软路由)
 ip route get 115.233.40.137
-# 3. Nginx m3u目录存在且可写
-ls -ld /volume1/docker/nginx/m3u/
+# 3. Nginx m3u目录: 确认是 nginx 容器【实际挂载】的那个,且存在可写
+docker inspect nginx --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}' | grep m3u
+ls -ld <NGINX_M3U_HOST_DIR>
 ```
 
 ---
@@ -92,8 +93,8 @@ services:
       - ./output:/app/output
       # token持久化: fetch_channels 刷新的 channels.json(含新token),单文件挂载
       - ./reference/channels.json:/app/reference/channels.json
-      # 发布: 挂载现有nginx的m3u目录,pipeline --publish 时写进去
-      - /volume1/docker/nginx/m3u:/nginx_m3u
+      # 发布: 挂载nginx实际服务的m3u目录,pipeline --publish 时写进去(宿主路径见 .env NGINX_M3U_HOST_DIR)
+      - ${NGINX_M3U_HOST_DIR:?在 .env 设置 NGINX_M3U_HOST_DIR}:/nginx_m3u
     environment:
       - TZ=Asia/Shanghai
       - NGINX_M3U_DIR=/nginx_m3u
@@ -148,6 +149,7 @@ cd /volume1/docker/iptv-radar && \
 cp .env.example .env && vi .env
 #    MSD=<ROUTER_IP>:4088
 #    NGINX_M3U_DIR=/nginx_m3u   # 容器内挂载路径
+#    NGINX_M3U_HOST_DIR=<nginx容器实际挂载的m3u宿主目录>   # 见 §二 验证3
 #    EPG_USERID/STB_MAC/... 等真实凭证
 
 # 3. 准备种子数据(从0重建)或直接放已有iptv.db
@@ -233,6 +235,12 @@ m3u 通过 nginx m3u 目录发布(零改动)。Dashboard 发布步骤(已在NAS1
 访问: `https://<PUBLISH_HOST>:<PUBLISH_PORT>/dashboard/`(带不带斜杠都可)。旧m3u保留不删。
 
 ---
+
+> **2026-12 踩坑: 发布目录与 nginx 实际挂载目录不一致**
+> NAS 上 nginx 迁移到另一个目录部署后,pipeline 仍写旧的 `/volume1/docker/nginx/m3u`,
+> 日志显示"已发布"、退出码 0,但线上 m3u 停在 2 个多月前,dashboard 也因挂载缺失 404。
+> 修复: compose 挂载改为 `${NGINX_M3U_HOST_DIR}`,值取自 `docker inspect nginx` 的实际 Source。
+> 以后 nginx 挪位置,记得同步改 `.env` 的 `NGINX_M3U_HOST_DIR` 和 nginx 的 dashboard 挂载。
 
 ## 九、运维
 

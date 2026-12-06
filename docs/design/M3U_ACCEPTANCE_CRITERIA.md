@@ -131,13 +131,13 @@ primary_source_id/enabled/timeshift + sources.channel_id关联 + quality_score
 
 ### 5.1 现有Nginx发布机制(已实地确认,复用零改动)
 ```
-NAS1: /volume1/docker/nginx/
+NAS1: <nginx部署目录>/   (2026-12 起见 .env NGINX_M3U_HOST_DIR)
   ├── compose.yaml   → 挂载 ./m3u → /usr/share/nginx/html/m3u (只读)
   ├── nginx.conf     → server <PUBLISH_HOST>:<PUBLISH_PORT>, location ~ \.m3u$
   └── m3u/           → 放m3u文件的目录(已有几个)
 访问: https://<PUBLISH_HOST>:<PUBLISH_PORT>/<文件名>.m3u
 ```
-- **m3u发布**: 生成的 iptv.m3u 放到 `/volume1/docker/nginx/m3u/` → 直接可访问,**Nginx零改动** ✅
+- **m3u发布**: 生成的 iptv.m3u 放到 nginx 的 m3u 目录(`NGINX_M3U_HOST_DIR`) → 直接可访问,**Nginx零改动** ✅
 - **Dashboard(HTML)**: ⚠️现有Nginx只放行`.m3u`(正则),HTML会404。
   需求: 给Dashboard加一个location(要改nginx.conf,**部署时先经你同意**),
   或Dashboard的docker项目自带一个轻量web serve端口。→ 部署阶段定

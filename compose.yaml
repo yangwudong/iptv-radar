@@ -26,5 +26,7 @@ services:
     volumes:
       - ./data:/app/data                     # SQLite主库+种子+inbox(持久化)
       - ./output:/app/output                 # m3u + dashboard + orphan_review
-      - /volume1/docker/nginx/m3u:/nginx_m3u # 发布: 挂载现有nginx的m3u目录
+      # 发布: 挂载 nginx 容器实际服务的 m3u 目录(宿主路径在 .env 的 NGINX_M3U_HOST_DIR 配)。
+      # ⚠️ 必须是 nginx 容器真正挂载的那个目录,否则会"发布成功"但线上一直是旧文件。
+      - ${NGINX_M3U_HOST_DIR:?在 .env 设置 NGINX_M3U_HOST_DIR}:/nginx_m3u
     restart: "no"               # 瞬时任务,跑完即退,不自动重启

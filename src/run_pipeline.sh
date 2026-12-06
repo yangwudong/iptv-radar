@@ -60,7 +60,7 @@ MSD="${MSD:-${UDPXY:-127.0.0.1:4088}}"
 # 用数组而非字符串: 字符串未加引号展开会被 word-split/glob(FCC_SERVER 含空格时静默传错参数)。
 FCC_ARG=()
 [ -n "$FCC_SERVER" ] && FCC_ARG=(--fcc "$FCC_SERVER")
-NGINX_M3U_DIR="${NGINX_M3U_DIR:-/volume1/docker/nginx/m3u}"
+NGINX_M3U_DIR="${NGINX_M3U_DIR:-/nginx_m3u}"   # 默认=容器内挂载点(compose 挂载宿主 NGINX_M3U_HOST_DIR)
 # EPG源: 优先用 fetch_channels 刷新的 channels.json(含新token,单播回看可持续),
 #   没有(未刷成功)则回退历史快照 channels.sample.json(token可能过期,回看不保证)。
 # 刷新出的(含新token)channels.json: 现放 data/(可写挂载目录);兼容旧部署的 reference/ 位置

@@ -359,7 +359,7 @@ Round2(增量/全量测试)暴露了 5.6.5 方案的两个深层bug,修复后才
 
 ### 5.7.3 发布(复用NAS1现有Nginx,零改动发m3u)
 ```
-现有: /volume1/docker/nginx/m3u/ → https://<PUBLISH_HOST>:<PUBLISH_PORT>/<name>.m3u
+现有: <NGINX_M3U_HOST_DIR>/ → https://<PUBLISH_HOST>:<PUBLISH_PORT>/<name>.m3u
 (现有旧文件: Zhejiang_Telecom_IPTV.m3u / china_telecom_tv.m3u / jinan_*.m3u)
 iptv-radar生成的 iptv.m3u 写入/软链到该目录 → https://<PUBLISH_HOST>:<PUBLISH_PORT>/iptv.m3u
 Nginx配置不动 ✅ (旧机制可替换,<PUBLISH_HOST>:<PUBLISH_PORT> 保留)
